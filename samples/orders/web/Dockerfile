@@ -8,7 +8,7 @@
 #
 # The make target `make docker-sample` does exactly that.
 
-FROM golang:1.25-alpine AS build
+FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY . /src
 WORKDIR /src/samples/orders/web
