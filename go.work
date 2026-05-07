@@ -1,0 +1,60 @@
+go 1.25.0
+
+use (
+	./actuator
+	./backoffice
+
+	./cache
+	./callbacks
+
+	./client
+	./config
+	./configserver
+	./cqrs
+	./data
+	./ecm
+	./ecmesignatureadobesign
+	./ecmesignaturedocusign
+	./ecmesignaturelogalty
+	./ecmstorageaws
+	./ecmstorageazure
+	./eda
+	./eventsourcing
+	./i18n
+	./idp
+	./idpawscognito
+	./idpazuread
+	./idpinternaldb
+	./idpkeycloak
+	./kernel
+	./lifecycle
+	./migrations
+	./notifications
+	./notificationsfirebase
+	./notificationsresend
+	./notificationssendgrid
+	./notificationstwilio
+	./observability
+	./openapi
+	./orchestration
+	./plugins
+	./resilience
+	./ruleengine
+	./scheduling
+	./security
+	./sse
+
+	./samples/orders
+	./starterapplication
+
+	./startercore
+	./starterdata
+	./starterdomain
+	./testkit
+	./tests
+	./transactional
+	./utils
+	./validators
+	./web
+	./webhooks
+)

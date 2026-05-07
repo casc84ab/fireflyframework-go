@@ -1,0 +1,10 @@
+# Ignored when building the orders sample image from the workspace root.
+.git/
+.idea/
+.vscode/
+.DS_Store
+**/bin/
+**/dist/
+**/*.test
+**/coverage.*
+samples/**/Dockerfile

@@ -1,0 +1,26 @@
+# Build artifacts
+bin/
+dist/
+*.test
+*.out
+*.exe
+coverage.txt
+coverage.html
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+vendor/
+go.work.sum
+
+# Environment
+.env
+.env.local
