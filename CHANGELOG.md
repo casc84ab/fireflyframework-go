@@ -2,6 +2,32 @@
 
 All notable changes to the Go port of Firefly Framework.
 
+## 26.05.01 — 2026-05-07
+
+First public release. Adds per-module documentation matching the
+.NET sibling's depth (overview, mental model, public surface, quick
+start) for every one of the 52 modules; full GoDoc-grade comments on
+every exported symbol; `Directory.Build.props`-style canonical version
+through `Makefile.VERSION` + `kernel.Version`. The repository is now
+hosted at <https://github.com/fireflyframework/fireflyframework-go>.
+
+### Added
+
+- Per-module `README.md` for every framework module + sub-package,
+  cross-linked from `MODULES.md` and the root `README.md`. Each
+  README documents the public surface, design rationale, mental
+  model, and a runnable quick-start snippet.
+- Comprehensive GoDoc-style comments on every exported function,
+  type, method, constant, and variable. `go doc` against any module
+  yields a complete reference page.
+
+### Changed
+
+- `kernel.Version` bumped to `"26.05.01"` to match the May calendar
+  release of the platform.
+- README modules diagram and tier counts updated to reflect the
+  v26.04.02 Spring-parity additions.
+
 ## 26.04.02 — 2026-05-07
 
 Adds the Spring-Boot-equivalent infrastructure modules previously

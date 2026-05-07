@@ -167,6 +167,9 @@ type captureWriter struct {
 	collectBuf bytes.Buffer
 }
 
+// WriteHeader records the status + response headers on the
+// IdempotencyRecord, then forwards to the underlying ResponseWriter.
+// Idempotent — repeated calls are no-ops.
 func (c *captureWriter) WriteHeader(status int) {
 	if c.wroteHead {
 		return
@@ -181,6 +184,9 @@ func (c *captureWriter) WriteHeader(status int) {
 	c.ResponseWriter.WriteHeader(status)
 }
 
+// Write records the response body on the IdempotencyRecord and
+// forwards to the underlying ResponseWriter. Auto-calls WriteHeader
+// with 200 on the first write if the handler skipped it.
 func (c *captureWriter) Write(b []byte) (int, error) {
 	if !c.wroteHead {
 		c.WriteHeader(http.StatusOK)

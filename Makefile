@@ -1,6 +1,6 @@
 .PHONY: help build test test-v test-race vet fmt fmt-check tidy sample docker-sample clean ci
 
-VERSION := 26.04.01
+VERSION := 26.05.01
 
 help:
 	@echo "Firefly Framework for Go — v$(VERSION)"

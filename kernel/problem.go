@@ -121,30 +121,49 @@ const (
 	TypeIdempotency   = "https://fireflyframework.org/problems/idempotency-conflict"
 )
 
+// ProblemBadRequest returns a 400 Bad Request RFC 7807 envelope.
 func ProblemBadRequest(detail string) *ProblemDetail {
 	return NewProblem(TypeBadRequest, "Bad Request", http.StatusBadRequest, detail)
 }
+
+// ProblemUnauthorized returns a 401 Unauthorized RFC 7807 envelope.
 func ProblemUnauthorized(detail string) *ProblemDetail {
 	return NewProblem(TypeUnauthorized, "Unauthorized", http.StatusUnauthorized, detail)
 }
+
+// ProblemForbidden returns a 403 Forbidden RFC 7807 envelope.
 func ProblemForbidden(detail string) *ProblemDetail {
 	return NewProblem(TypeForbidden, "Forbidden", http.StatusForbidden, detail)
 }
+
+// ProblemNotFound returns a 404 Not Found RFC 7807 envelope.
 func ProblemNotFound(detail string) *ProblemDetail {
 	return NewProblem(TypeNotFound, "Not Found", http.StatusNotFound, detail)
 }
+
+// ProblemConflict returns a 409 Conflict RFC 7807 envelope.
 func ProblemConflict(detail string) *ProblemDetail {
 	return NewProblem(TypeConflict, "Conflict", http.StatusConflict, detail)
 }
+
+// ProblemUnprocessable returns a 422 Unprocessable Entity RFC 7807 envelope.
 func ProblemUnprocessable(detail string) *ProblemDetail {
 	return NewProblem(TypeUnprocessable, "Unprocessable Entity", http.StatusUnprocessableEntity, detail)
 }
+
+// ProblemRateLimited returns a 429 Too Many Requests RFC 7807 envelope.
 func ProblemRateLimited(detail string) *ProblemDetail {
 	return NewProblem(TypeRateLimited, "Too Many Requests", http.StatusTooManyRequests, detail)
 }
+
+// ProblemInternal returns a 500 Internal Server Error RFC 7807 envelope.
 func ProblemInternal(detail string) *ProblemDetail {
 	return NewProblem(TypeInternal, "Internal Server Error", http.StatusInternalServerError, detail)
 }
+
+// ProblemValidation returns a 422 Validation Failed RFC 7807 envelope
+// with [TypeValidation] as the type URI — used when a domain object
+// passes structural decoding but fails semantic validation.
 func ProblemValidation(detail string) *ProblemDetail {
 	return NewProblem(TypeValidation, "Validation Failed", http.StatusUnprocessableEntity, detail)
 }
