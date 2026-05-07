@@ -4,12 +4,13 @@ All notable changes to the Go port of Firefly Framework.
 
 ## 26.05.01 — 2026-05-07
 
-First public release. Adds per-module documentation matching the
-.NET sibling's depth (overview, mental model, public surface, quick
-start) for every one of the 52 modules; full GoDoc-grade comments on
-every exported symbol; `Directory.Build.props`-style canonical version
-through `Makefile.VERSION` + `kernel.Version`. The repository is now
-hosted at <https://github.com/fireflyframework/fireflyframework-go>.
+**First public release** at <https://github.com/fireflyframework/fireflyframework-go>.
+
+Adds per-module documentation matching the .NET sibling's depth
+(overview, mental model, public surface, quick start) for every one
+of the 52 modules; full GoDoc-grade comments on every exported
+symbol; `Directory.Build.props`-style canonical version through
+`Makefile.VERSION` + `kernel.Version`.
 
 ### Added
 
