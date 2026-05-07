@@ -62,4 +62,39 @@ func TestBannerContents(t *testing.T) {
 			t.Errorf("banner missing %q in:\n%s", want, out)
 		}
 	}
+	// The Go runtime version (without the leading "go") must appear so
+	// operators reading the banner know which compiler shipped the binary.
+	if !strings.Contains(out, "Go ") {
+		t.Errorf("banner missing Go runtime line:\n%s", out)
+	}
+}
+
+func TestRenderBannerOverrides(t *testing.T) {
+	var buf bytes.Buffer
+	RenderBanner(&buf, BannerData{
+		Version:   "99.99.99",
+		Starter:   "custom-starter",
+		App:       "custom-app",
+		GoVersion: "1.99.0",
+	})
+	out := buf.String()
+	for _, want := range []string{"99.99.99", "custom-starter", "custom-app", "Go 1.99.0"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("override missed %q in:\n%s", want, out)
+		}
+	}
+}
+
+// TestBannerEmbeddedFromTxt guards against drift: if someone changes
+// the embedded banner.txt, this test confirms the rendered output still
+// contains the canonical ASCII art header.
+func TestBannerEmbeddedFromTxt(t *testing.T) {
+	var buf bytes.Buffer
+	PrintBanner(&buf, "starter-core", "orders")
+	out := buf.String()
+	// The "_/ ____\__|" fragment is the second line of the ASCII art —
+	// stable across cosmetic edits to the version line.
+	if !strings.Contains(out, `_/ ____\__|`) {
+		t.Fatalf("ASCII art header missing — banner.txt may have drifted:\n%s", out)
+	}
 }
