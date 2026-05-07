@@ -1,0 +1,49 @@
+version: 2
+
+updates:
+  # GitHub Actions used by every workflow under .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "github-actions"]
+    commit-message:
+      prefix: "ci"
+      include: scope
+
+  # Modules with external (non-sibling) dependencies. Each entry is a
+  # directory containing a go.mod that imports an external package.
+  - package-ecosystem: gomod
+    directory: /utils
+    schedule: { interval: weekly, day: monday, time: "07:00", timezone: Europe/Madrid }
+    labels: ["dependencies", "gomod"]
+    commit-message: { prefix: "deps(utils)", include: scope }
+
+  - package-ecosystem: gomod
+    directory: /idpinternaldb
+    schedule: { interval: weekly, day: monday, time: "07:00", timezone: Europe/Madrid }
+    labels: ["dependencies", "gomod"]
+    commit-message: { prefix: "deps(idpinternaldb)", include: scope }
+
+  - package-ecosystem: gomod
+    directory: /migrations
+    schedule: { interval: weekly, day: monday, time: "07:00", timezone: Europe/Madrid }
+    labels: ["dependencies", "gomod"]
+    commit-message: { prefix: "deps(migrations)", include: scope }
+
+  - package-ecosystem: gomod
+    directory: /transactional
+    schedule: { interval: weekly, day: monday, time: "07:00", timezone: Europe/Madrid }
+    labels: ["dependencies", "gomod"]
+    commit-message: { prefix: "deps(transactional)", include: scope }
+
+  # Dockerfile pinned base images.
+  - package-ecosystem: docker
+    directory: /samples/orders/web
+    schedule: { interval: weekly, day: monday, time: "07:00", timezone: Europe/Madrid }
+    labels: ["dependencies", "docker"]
+    commit-message: { prefix: "deps(samples)", include: scope }

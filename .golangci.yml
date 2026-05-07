@@ -1,0 +1,48 @@
+# Firefly Framework — Go port
+#
+# Conservative golangci-lint config: enable the canonical lint set every
+# Firefly Go service should pass on day one, without enforcing taste-level
+# rules that would generate noise on existing code.
+
+run:
+  timeout: 5m
+  tests: true
+  go: "1.25"
+
+linters:
+  disable-all: true
+  enable:
+    - errcheck      # unchecked error returns
+    - govet         # printf, lostcancel, etc.
+    - ineffassign   # ineffective assignments
+    - staticcheck   # broad static analysis (replaces gosimple/stylecheck/unused)
+    - unused        # unused vars, funcs, types
+    - gofmt         # formatting (gofmt -d)
+    - misspell      # English spelling
+
+linters-settings:
+  staticcheck:
+    checks:
+      - all
+      - "-ST1000"   # Each module ships its own README; per-package docstring
+                    # is enforced through doc.go convention rather than ST1000.
+      - "-ST1003"   # We have a few module names like "ruleenginemodels" that
+                    # the linter would flag; this matches the .NET project naming.
+  govet:
+    enable-all: true
+    disable:
+      - fieldalignment  # not worth the readability cost on small structs
+
+issues:
+  exclude-use-default: false
+  exclude-rules:
+    # Test files often have intentional ignored errors (e.g. teardown).
+    - path: _test\.go
+      linters:
+        - errcheck
+    # Stub adapters return ErrNotImplemented from every method; the
+    # govet "unused parameter" finding is intentional there.
+    - path: idpkeycloak/|idpazuread/|idpawscognito/|ecmstorage|ecmesignature|notifications(sendgrid|resend|twilio|firebase)/
+      linters:
+        - unused
+        - unparam

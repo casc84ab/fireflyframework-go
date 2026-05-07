@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 Documentation
+    url: https://github.com/fireflyframework/fireflyframework-go/tree/main/docs
+    about: Architecture, module catalogue, migration guide.
+  - name: 🌐 Java parent project
+    url: https://github.com/fireflyframework
+    about: The original Java/Spring Boot org that this Go port mirrors.
+  - name: 🔗 .NET sibling port
+    url: https://github.com/fireflyframework/fireflyframework-dotnet
+    about: The .NET 10 port — same wire contract, same module layout.

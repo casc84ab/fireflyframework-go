@@ -1,0 +1,158 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release (e.g. v26.05.01)"
+        required: true
+        type: string
+
+permissions:
+  contents: write       # upload release assets
+  packages: write       # push container image to ghcr.io
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GO_VERSION: "1.25"
+
+jobs:
+  artifacts:
+    name: build-${{ matrix.os }}-${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux,   arch: amd64 }
+          - { os: linux,   arch: arm64 }
+          - { os: darwin,  arch: amd64 }
+          - { os: darwin,  arch: arm64 }
+          - { os: windows, arch: amd64 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Build orders sample
+        env:
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p dist
+          ext=""
+          [ "$GOOS" = "windows" ] && ext=".exe"
+          out="dist/firefly-orders-sample-${GOOS}-${GOARCH}${ext}"
+          (cd samples/orders/web && go build -trimpath -ldflags='-s -w' -o "$GITHUB_WORKSPACE/$out" .)
+          ls -lh "$out"
+      - name: Compute SHA-256
+        run: |
+          cd dist && sha256sum * > SHA256SUMS-${{ matrix.os }}-${{ matrix.arch }}
+      - name: Upload artifact (per-matrix)
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefly-orders-sample-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/
+
+  release:
+    name: GitHub Release
+    runs-on: ubuntu-latest
+    needs: [artifacts]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/
+          pattern: firefly-orders-sample-*
+          merge-multiple: true
+      - name: List artefacts
+        run: ls -lh dist/
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/firefly-orders-sample-*
+            dist/SHA256SUMS-*
+          fail_on_unmatched_files: true
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+
+  docker:
+    name: docker-image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Resolve tag (lower-case for docker)
+        id: tag
+        run: |
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          owner_lc=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "tag=$tag"             >> "$GITHUB_OUTPUT"
+          echo "owner_lc=$owner_lc"   >> "$GITHUB_OUTPUT"
+      - name: Build + push (multi-arch)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: samples/orders/web/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ steps.tag.outputs.owner_lc }}/orders-sample:${{ steps.tag.outputs.tag }}
+            ghcr.io/${{ steps.tag.outputs.owner_lc }}/orders-sample:latest
+          labels: |
+            org.opencontainers.image.title=Firefly Framework — Orders sample
+            org.opencontainers.image.description=Reference five-package service built on Firefly Framework for Go
+            org.opencontainers.image.source=https://github.com/fireflyframework/fireflyframework-go
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.tag.outputs.tag }}
+            org.opencontainers.image.licenses=Apache-2.0
+
+  pkggodev:
+    name: trigger pkg.go.dev indexing
+    runs-on: ubuntu-latest
+    needs: [release]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: Ping proxy.golang.org for every module
+        run: |
+          set -uo pipefail
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "::notice::Pinging proxy.golang.org for tag $tag"
+          fail=0
+          while IFS= read -r m; do
+            modpath=$(grep -E '^module ' "$m" | awk '{print $2}')
+            url="https://proxy.golang.org/${modpath}/@v/${tag}.info"
+            echo "  → $url"
+            if ! curl -fsSL --retry 3 --retry-delay 5 "$url" > /dev/null 2>&1; then
+              echo "::warning::module $modpath @ $tag not yet visible (will be re-tried by proxy on next 'go get')"
+              fail=$((fail+1))
+            fi
+          done < <(find . -name go.mod -not -path './*/vendor/*' | sort)
+          echo "::notice::pinged $(find . -name go.mod -not -path './*/vendor/*' | wc -l) modules; $fail not yet visible"
