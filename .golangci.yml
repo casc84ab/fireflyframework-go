@@ -32,6 +32,7 @@ linters-settings:
     enable-all: true
     disable:
       - fieldalignment  # not worth the readability cost on small structs
+      - shadow          # idiomatic `if err := ...; err != nil` shadows are not bugs
 
 issues:
   exclude-use-default: false

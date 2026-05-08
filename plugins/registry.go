@@ -47,8 +47,11 @@ func (r *Registry) StartAll(ctx context.Context) error {
 	r.started = nil
 	for _, p := range r.plugins {
 		if err := p.Start(ctx); err != nil {
-			r.stopStarted(ctx)
-			return fmt.Errorf("plugin %q start: %w", p.Name(), err)
+			startErr := fmt.Errorf("plugin %q start: %w", p.Name(), err)
+			if stopErr := r.stopStarted(ctx); stopErr != nil {
+				return errors.Join(startErr, stopErr)
+			}
+			return startErr
 		}
 		r.started = append(r.started, p)
 	}

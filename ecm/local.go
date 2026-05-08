@@ -35,7 +35,7 @@ func (l *LocalStore) Put(_ context.Context, key string, r io.Reader) (int64, err
 	if err != nil {
 		return 0, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	return io.Copy(f, r)
 }
 

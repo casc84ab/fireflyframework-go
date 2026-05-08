@@ -142,7 +142,7 @@ func (d *Dispatcher) send(ctx context.Context, t cbi.Target, ev cbi.CallbackEven
 	if err != nil {
 		return 0, "", err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	body, _ := io.ReadAll(resp.Body)
 	return resp.StatusCode, string(body), nil
 }

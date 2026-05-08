@@ -79,7 +79,10 @@ func TestBuildAndServe(t *testing.T) {
 	}
 
 	// UI serves HTML.
-	resp2, _ := srv.Client().Get(srv.URL + "/openapi/ui")
+	resp2, err := srv.Client().Get(srv.URL + "/openapi/ui")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp2.Body.Close()
 	if !strings.Contains(resp2.Header.Get("Content-Type"), "text/html") {
 		t.Fatal("ui not html")

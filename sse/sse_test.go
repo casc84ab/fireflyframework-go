@@ -1,6 +1,7 @@
 package sse
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -28,9 +29,14 @@ func TestSendEvent(t *testing.T) {
 	if resp.Header.Get("Content-Type") != "text/event-stream" {
 		t.Fatalf("ct: %s", resp.Header.Get("Content-Type"))
 	}
-	body := make([]byte, 1024)
-	n, _ := resp.Body.Read(body)
-	out := string(body[:n])
+	// Read until the handler returns and the response body is closed.
+	// A single resp.Body.Read can return short on Linux when the kernel
+	// hasn't yet flushed all the writes; io.ReadAll blocks until EOF.
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := string(raw)
 	for _, want := range []string{"id: 1", "event: ping", "data: hello", "data: line1", "data: line2"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)
@@ -55,9 +61,11 @@ func TestPingHeartbeat(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	body := make([]byte, 4096)
-	n, _ := resp.Body.Read(body)
-	out := string(body[:n])
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := string(raw)
 	if !strings.Contains(out, ": ping ") {
 		t.Fatalf("expected heartbeat in:\n%s", out)
 	}

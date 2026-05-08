@@ -42,7 +42,10 @@ func TestHealthDown503(t *testing.T) {
 	srv := httptest.NewServer(Mount(Config{Health: c}))
 	defer srv.Close()
 
-	resp, _ := srv.Client().Get(srv.URL + "/actuator/health")
+	resp, err := srv.Client().Get(srv.URL + "/actuator/health")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusServiceUnavailable {
 		t.Fatalf("status: %d", resp.StatusCode)
@@ -60,7 +63,10 @@ func TestInfoIncludesContributors(t *testing.T) {
 	srv := httptest.NewServer(Mount(cfg))
 	defer srv.Close()
 
-	resp, _ := srv.Client().Get(srv.URL + "/actuator/info")
+	resp, err := srv.Client().Get(srv.URL + "/actuator/info")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp.Body.Close()
 	body, _ := readJSON(resp)
 	app := body["app"].(map[string]any)
@@ -79,7 +85,10 @@ func TestEnvRedaction(t *testing.T) {
 	srv := httptest.NewServer(Mount(Config{}))
 	defer srv.Close()
 
-	resp, _ := srv.Client().Get(srv.URL + "/actuator/env")
+	resp, err := srv.Client().Get(srv.URL + "/actuator/env")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp.Body.Close()
 	var env map[string]string
 	_ = json.NewDecoder(resp.Body).Decode(&env)
@@ -100,7 +109,10 @@ func TestMetricsPrometheus(t *testing.T) {
 	srv := httptest.NewServer(Mount(Config{MetricRegistry: reg}))
 	defer srv.Close()
 
-	resp, _ := srv.Client().Get(srv.URL + "/actuator/metrics")
+	resp, err := srv.Client().Get(srv.URL + "/actuator/metrics")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp.Body.Close()
 	body := make([]byte, 4096)
 	n, _ := resp.Body.Read(body)
@@ -120,7 +132,10 @@ func TestGoroutinesEndpoint(t *testing.T) {
 	srv := httptest.NewServer(Mount(Config{}))
 	defer srv.Close()
 
-	resp, _ := srv.Client().Get(srv.URL + "/actuator/goroutines")
+	resp, err := srv.Client().Get(srv.URL + "/actuator/goroutines")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp.Body.Close()
 	var body map[string]any
 	_ = json.NewDecoder(resp.Body).Decode(&body)
@@ -133,7 +148,10 @@ func TestVersionEndpoint(t *testing.T) {
 	srv := httptest.NewServer(Mount(Config{AppName: "orders", AppVersion: "9.9.9"}))
 	defer srv.Close()
 
-	resp, _ := srv.Client().Get(srv.URL + "/actuator/version")
+	resp, err := srv.Client().Get(srv.URL + "/actuator/version")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp.Body.Close()
 	body, _ := readJSON(resp)
 	if body["app"] != "orders" || body["appVersion"] != "9.9.9" {

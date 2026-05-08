@@ -38,7 +38,10 @@ func TestActuatorVersionContainsAppMeta(t *testing.T) {
 	core := startercore.New(startercore.Config{AppName: "orders-test", AppVersion: "1.2.3"})
 	srv := httptest.NewServer(core.ActuatorHandler())
 	defer srv.Close()
-	resp, _ := srv.Client().Get(srv.URL + "/actuator/version")
+	resp, err := srv.Client().Get(srv.URL + "/actuator/version")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp.Body.Close()
 	body := make([]byte, 512)
 	n, _ := resp.Body.Read(body)

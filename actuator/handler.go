@@ -229,11 +229,13 @@ func (r *Registry) handler() http.HandlerFunc {
 		w.WriteHeader(http.StatusOK)
 		for _, k := range ckeys {
 			c := r.counters[k]
-			fmt.Fprintf(w, "# TYPE %s counter\n%s %d\n", k, k, c.Get())
+			// Ignore the unlikely write error — the client has hung up
+			// and there's nothing useful to surface from inside a handler.
+			_, _ = fmt.Fprintf(w, "# TYPE %s counter\n%s %d\n", k, k, c.Get())
 		}
 		for _, k := range gkeys {
 			g := r.gauges[k]
-			fmt.Fprintf(w, "# TYPE %s gauge\n%s %f\n", k, k, g.Get())
+			_, _ = fmt.Fprintf(w, "# TYPE %s gauge\n%s %f\n", k, k, g.Get())
 		}
 	}
 }

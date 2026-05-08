@@ -148,7 +148,7 @@ func loadApplied(ctx context.Context, db *sql.DB) (map[int]appliedRecord, error)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := make(map[int]appliedRecord)
 	for rows.Next() {
 		var r appliedRecord
@@ -165,7 +165,7 @@ func applyOne(ctx context.Context, db *sql.DB, m Migration) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback() //nolint:errcheck — best-effort
+	defer func() { _ = tx.Rollback() }()
 
 	if _, err := tx.ExecContext(ctx, m.SQL); err != nil {
 		return err
